@@ -568,7 +568,8 @@ def choose_transition(out, inc, learner=None, rng=None, explore_allowed=True, ph
         allowed = [(tech, size if tech in ("blend", "bass_swap") else bars) for tech, bars in allowed]
     allowed = [(tech, bars if tech in ("cut", "echo_out") else fit(bars)) for tech, bars in allowed]
     allowed = list(dict.fromkeys(allowed))      # (bass_swap, 32) and (bass_swap, 16) can land on one size
-    context = {"bpm_gap_pct": round(gap, 1), "key_ok": key_ok, "phase": phase or "?",
+    context = {"bpm_gap_pct": round(gap, 1) if out["bpm"] and inc["bpm"] else None,
+               "key_ok": key_ok, "phase": phase or "?",
                "energy_step": round(inc.get("energy01", 0.5) - out.get("energy01", 0.5), 2)}
     ranked = sorted(allowed, key=lambda tb: (1.0 - allowed.index(tb) * 0.15)
                     + _call(learner, "technique_score", tb[0], context), reverse=True)
